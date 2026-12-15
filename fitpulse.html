@@ -27,6 +27,9 @@
       --amber: #FBBF24;
       --text-main: #F8FAFC;
       --text-sub: #94A3B8;
+      --tile-bg: rgba(6, 19, 30, 0.55);
+      --modal-bg: #0B2030;
+      --on-accent: #06131E;
     }
 
     * {
@@ -192,7 +195,7 @@
     }
 
     .metric-box {
-      background: rgba(6, 19, 30, 0.55);
+      background: var(--tile-bg);
       border-radius: 11px;
       padding: 8px 7px;
       cursor: pointer;
@@ -225,6 +228,96 @@
 
     .health-foot .stale {
       color: var(--amber);
+    }
+
+    /* 生理趨勢圖 */
+    .trend-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .trend-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .range-toggle {
+      display: flex;
+      background: var(--tile-bg);
+      border-radius: 9px;
+      padding: 2px;
+    }
+
+    .range-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .range-btn.active {
+      background: color-mix(in srgb, var(--cyan) 18%, transparent);
+      color: var(--cyan);
+    }
+
+    .trend-block {
+      margin-bottom: 12px;
+    }
+
+    .trend-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .trend-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .trend-name {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .trend-now {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .trend-delta {
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .trend-stats {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .trend-svg {
+      width: 100%;
+      height: 92px;
+      display: block;
+      cursor: pointer;
+    }
+
+    .trend-empty {
+      font-size: 11px;
+      color: var(--text-sub);
+      padding: 14px 0;
+      text-align: center;
     }
 
     /* 下半部：Fitfit 風格肌群月曆 */
@@ -262,7 +355,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--green);
-      background: rgba(115, 199, 122, 0.14);
+      background: color-mix(in srgb, var(--green) 14%, transparent);
       padding: 3px 8px;
       border-radius: 8px;
     }
@@ -303,11 +396,11 @@
     }
 
     .day-cell.today {
-      border-color: rgba(34, 211, 238, 0.45);
+      border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
     }
 
     .day-cell.selected {
-      background: rgba(34, 211, 238, 0.16);
+      background: color-mix(in srgb, var(--cyan) 16%, transparent);
       border-color: var(--cyan);
     }
 
@@ -331,7 +424,7 @@
       height: 13px;
       border-radius: 50%;
       background: var(--green);
-      color: #06131E;
+      color: var(--on-accent);
       font-size: 9px;
       font-weight: 900;
       display: flex;
@@ -398,7 +491,7 @@
 
     .note-input {
       width: 100%;
-      background: rgba(6, 19, 30, 0.65);
+      background: var(--tile-bg);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
       padding: 9px 11px;
@@ -432,8 +525,8 @@
       max-width: 390px;
       max-height: calc(100vh - 32px);
       overflow-y: auto;
-      background: #0B2030;
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border);
       border-radius: 18px;
       padding: 18px;
       display: flex;
@@ -484,7 +577,7 @@
 
     .field input {
       width: 100%;
-      background: rgba(6, 19, 30, 0.8);
+      background: var(--tile-bg);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 8px;
       padding: 8px;
@@ -497,7 +590,7 @@
       width: 100%;
       min-height: 60px;
       resize: vertical;
-      background: rgba(6, 19, 30, 0.8);
+      background: var(--tile-bg);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 8px;
       padding: 8px;
@@ -507,7 +600,7 @@
     }
 
     .url-hint {
-      background: rgba(6, 19, 30, 0.85);
+      background: var(--tile-bg);
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 11px;
@@ -527,7 +620,7 @@
     .btn-primary {
       flex: 1;
       background: var(--cyan);
-      color: #06131E;
+      color: var(--on-accent);
       border: none;
       font-weight: 700;
       font-size: 13px;
@@ -546,6 +639,58 @@
       border-radius: 10px;
       cursor: pointer;
     }
+  
+    /* 時間軸 */
+    .axis-line { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
+    .axis-grid { stroke: rgba(255, 255, 255, 0.07); stroke-width: 1; }
+    .axis-label { fill: var(--text-sub); font-size: 9px; font-weight: 600; }
+    .axis-today { fill: var(--text-main); font-size: 9px; font-weight: 700; }
+
+    /* 配色選擇 */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .theme-opt {
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 5px 3px 6px;
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .theme-opt.active {
+      border-color: var(--cyan);
+      background: color-mix(in srgb, var(--cyan) 10%, transparent);
+    }
+
+    .theme-swatch {
+      width: 100%;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      padding-bottom: 6px;
+    }
+
+    .theme-swatch i {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
   </style>
 </head>
 <body>
@@ -558,9 +703,19 @@
       </div>
       <div class="top-actions">
         <button id="pasteBtn" class="icon-btn" onclick="pasteFromClipboard()" hidden>貼上數據</button>
+        <button class="icon-btn" onclick="toggleThemePanel()">配色</button>
         <button class="icon-btn" onclick="runSyncShortcut()">同步</button>
         <button class="icon-btn" onclick="openModal()">數據 / 備份</button>
       </div>
+    </div>
+
+    <!-- 配色選擇 -->
+    <div id="themePanel" class="card" hidden>
+      <div class="trend-head">
+        <span class="trend-title">配色</span>
+        <button class="clear-btn" onclick="toggleThemePanel()">完成</button>
+      </div>
+      <div id="themeGrid" class="theme-grid"></div>
     </div>
 
     <!-- 同步提示橫幅 -->
@@ -589,15 +744,15 @@
           <div class="metrics-row">
             <div class="metric-box" onclick="openModal()">
               <div class="metric-title">SDNN</div>
-              <div><span id="sdnnVal" class="metric-val">--</span><span class="metric-unit" style="color:#22D3EE">ms</span></div>
+              <div><span id="sdnnVal" class="metric-val">--</span><span class="metric-unit" style="color:var(--cyan)">ms</span></div>
             </div>
             <div class="metric-box" onclick="openModal()">
               <div class="metric-title">靜息心率</div>
-              <div><span id="rhrVal" class="metric-val">--</span><span class="metric-unit" style="color:#38BDF8">bpm</span></div>
+              <div><span id="rhrVal" class="metric-val">--</span><span class="metric-unit" style="color:var(--sky)">bpm</span></div>
             </div>
             <div class="metric-box" onclick="openModal()">
               <div class="metric-title">昨晚睡眠</div>
-              <div><span id="sleepVal" class="metric-val">--</span><span class="metric-unit" style="color:#73C77A">hr</span></div>
+              <div><span id="sleepVal" class="metric-val">--</span><span class="metric-unit" style="color:var(--green)">hr</span></div>
             </div>
           </div>
           <div class="health-foot">
@@ -605,6 +760,34 @@
             <span id="updatedAtText">尚未同步</span>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 生理趨勢：SDNN 與靜息心率 -->
+    <div class="card">
+      <div class="trend-head">
+        <span class="trend-title">生理趨勢</span>
+        <div class="range-toggle">
+          <button class="range-btn" data-days="7" onclick="setTrendRange(7)">7天</button>
+          <button class="range-btn active" data-days="30" onclick="setTrendRange(30)">30天</button>
+          <button class="range-btn" data-days="90" onclick="setTrendRange(90)">90天</button>
+        </div>
+      </div>
+      <div class="trend-block">
+        <div class="trend-meta">
+          <span class="trend-name">SDNN（ms）</span>
+          <span><span id="trendSdnnNow" class="trend-now">--</span><span id="trendSdnnDelta" class="trend-delta"></span></span>
+        </div>
+        <div id="trendSdnn"></div>
+        <div id="trendSdnnStats" class="trend-stats"></div>
+      </div>
+      <div class="trend-block">
+        <div class="trend-meta">
+          <span class="trend-name">靜息心率（bpm）</span>
+          <span><span id="trendRhrNow" class="trend-now">--</span><span id="trendRhrDelta" class="trend-delta"></span></span>
+        </div>
+        <div id="trendRhr"></div>
+        <div id="trendRhrStats" class="trend-stats"></div>
       </div>
     </div>
 
@@ -682,6 +865,21 @@
     const STORAGE_KEY = "fitpulse_pwa_v1";
     const SHORTCUT_NAME = "FitPulse Sync";
     const MUSCLES = ["胸", "背", "腿", "肩", "二頭", "三頭", "核心", "有氧"];
+
+    // 配色：accent = SDNN 線與主色，accent2 = 靜息心率線，check = 打卡圓點，tag = 肌群標籤
+    const THEMES = {
+      ocean:    { name: "深海青藍", bgTop: "#06131E", bgMid: "#0C263A", bgBot: "#071826", card: "rgba(15, 45, 66, 0.72)", border: "rgba(56, 189, 248, 0.16)", tile: "rgba(6, 19, 30, 0.55)", modal: "#0B2030", accent: "#22D3EE", accent2: "#38BDF8", check: "#73C77A", tag: "#8F96D9", onAccent: "#06131E" },
+      violet:   { name: "午夜紫",   bgTop: "#0E0A1F", bgMid: "#1F1640", bgBot: "#120C26", card: "rgba(42, 30, 78, 0.70)", border: "rgba(167, 139, 250, 0.18)", tile: "rgba(14, 10, 31, 0.55)", modal: "#1A1336", accent: "#A78BFA", accent2: "#F0ABFC", check: "#6EE7B7", tag: "#F9A8D4", onAccent: "#0E0A1F" },
+      forest:   { name: "森林綠",   bgTop: "#06140E", bgMid: "#0E2A1E", bgBot: "#071A12", card: "rgba(18, 56, 40, 0.70)", border: "rgba(52, 211, 153, 0.16)", tile: "rgba(6, 20, 14, 0.55)", modal: "#0D2419", accent: "#34D399", accent2: "#A3E635", check: "#FDE68A", tag: "#93C5FD", onAccent: "#06140E" },
+      ember:    { name: "落日橘",   bgTop: "#160B08", bgMid: "#2E1610", bgBot: "#1A0C08", card: "rgba(66, 32, 22, 0.70)", border: "rgba(251, 146, 60, 0.18)", tile: "rgba(22, 11, 8, 0.55)", modal: "#2A140D", accent: "#FB923C", accent2: "#F9A8D4", check: "#4ADE80", tag: "#FCD34D", onAccent: "#160B08" },
+      graphite: { name: "石墨灰",   bgTop: "#0A0A0C", bgMid: "#18191D", bgBot: "#0D0D10", card: "rgba(38, 40, 46, 0.72)", border: "rgba(255, 255, 255, 0.10)", tile: "rgba(0, 0, 0, 0.35)", modal: "#17181C", accent: "#F1F5F9", accent2: "#60A5FA", check: "#73C77A", tag: "#A5B4FC", onAccent: "#0A0A0C" }
+    };
+    const THEME_VARS = {
+      "--bg-top": "bgTop", "--bg-mid": "bgMid", "--bg-bot": "bgBot", "--card-bg": "card", "--card-border": "border",
+      "--tile-bg": "tile", "--modal-bg": "modal", "--cyan": "accent", "--sky": "accent2", "--green": "check",
+      "--purple": "tag", "--on-accent": "onAccent"
+    };
+    let theme = THEMES.ocean;
     // 合理範圍：超出範圍的數值（含捷徑抓到空值或單位錯誤）一律忽略，不覆蓋舊值
     const LIMITS = { rhr: [25, 130], sdnn: [5, 300], sleepMinutes: [30, 960] };
     const LABELS = { rhr: "靜息心率", sdnn: "SDNN", sleepMinutes: "睡眠" };
@@ -695,7 +893,7 @@
     let selectedDate = new Date();
 
     function freshState() {
-      return { health: { ...DEFAULT_HEALTH }, workouts: {}, notes: {}, meta: { lastBackupAt: "" } };
+      return { health: { ...DEFAULT_HEALTH }, workouts: {}, notes: {}, history: {}, meta: { lastBackupAt: "", theme: "ocean" } };
     }
 
     function pad(n) {
@@ -748,7 +946,29 @@
         if (DATE_RE.test(k) && typeof v === "string" && v.trim()) out.notes[k] = v.slice(0, 500);
       });
 
+      // 每日生理數值紀錄：{ "2026-12-15": { rhr: 54, sdnn: 58, sleepMinutes: 440 } }
+      Object.entries(raw.history || {}).forEach(([k, e]) => {
+        if (!DATE_RE.test(k) || !e || typeof e !== "object") return;
+        const clean = {};
+        Object.keys(LIMITS).forEach(m => {
+          const v = Number(e[m]);
+          const [lo, hi] = LIMITS[m];
+          if (Number.isFinite(v) && v >= lo && v <= hi) clean[m] = Math.round(v);
+        });
+        if (Object.keys(clean).length) out.history[k] = clean;
+      });
+
+      // 舊版資料沒有 history：用最後一次同步的數值當第一筆
+      if (!Object.keys(out.history).length && isIso(out.health.updatedAt)) {
+        out.history[formatDateKey(new Date(out.health.updatedAt))] = {
+          rhr: out.health.rhr,
+          sdnn: out.health.sdnn,
+          sleepMinutes: out.health.sleepMinutes
+        };
+      }
+
       if (raw.meta && typeof raw.meta.lastBackupAt === "string") out.meta.lastBackupAt = raw.meta.lastBackupAt;
+      if (raw.meta && THEMES[raw.meta.theme]) out.meta.theme = raw.meta.theme;
       return out;
     }
 
@@ -806,6 +1026,14 @@
       return out;
     }
 
+    // 同一天多次同步只保留最後一次；只記錄這次實際收到的欄位
+    function recordHistory(keys) {
+      const k = formatDateKey(new Date());
+      const entry = { ...(state.history[k] || {}) };
+      keys.forEach(m => { entry[m] = state.health[m]; });
+      state.history[k] = entry;
+    }
+
     function applySync(values, sourceLabel) {
       const accepted = [];
       const rejected = [];
@@ -821,11 +1049,14 @@
 
       if (accepted.length) {
         state.health.updatedAt = new Date().toISOString();
+        recordHistory(accepted);
         saveState();
       }
       renderHealth();
+      renderTrends();
 
       const ignored = rejected.length ? `（忽略超出範圍：${rejected.join("、")}）` : "";
+
       if (!accepted.length) {
         notify(`未收到有效數據${ignored}。若手機當時仍鎖定，請解鎖後按「同步」重跑捷徑`, "warn");
         return false;
@@ -927,13 +1158,13 @@
         foot.className = "";
       }
 
-      let color = "#22D3EE";
+      let color = theme.accent;
       let status = "● 狀態極佳";
       if (score < 50) {
         color = "#F87171";
         status = "● 壓力偏高";
       } else if (score < 75) {
-        color = "#38BDF8";
+        color = theme.accent2;
         status = "● 平穩恢復";
       }
 
@@ -1021,8 +1252,217 @@
       document.getElementById("noteInput").value = state.notes[key] || "";
     }
 
+    // ---------- 趨勢圖 ----------
+
+    let trendDays = 30;
+
+    const TREND_CFG = {
+      sdnn: { colorKey: "accent", higherIsBetter: true, ids: ["trendSdnn", "trendSdnnNow", "trendSdnnDelta", "trendSdnnStats"] },
+      rhr: { colorKey: "accent2", higherIsBetter: false, ids: ["trendRhr", "trendRhrNow", "trendRhrDelta", "trendRhrStats"] }
+    };
+
+    function setTrendRange(days) {
+      trendDays = days;
+      document.querySelectorAll(".range-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.days) === days));
+      renderTrends();
+    }
+
+    function fmtMD(d) {
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function trendSeries(metric, days) {
+      const pts = [];
+      const t = new Date();
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i);
+        const entry = state.history[formatDateKey(d)];
+        if (entry && Number.isFinite(entry[metric])) pts.push({ idx: days - 1 - i, date: d, v: entry[metric] });
+      }
+      return pts;
+    }
+
+    function renderTrend(metric) {
+      const cfg = TREND_CFG[metric];
+      const lineColor = theme[cfg.colorKey];
+      const [boxId, nowId, deltaId, statsId] = cfg.ids;
+      const box = document.getElementById(boxId);
+      const nowEl = document.getElementById(nowId);
+      const deltaEl = document.getElementById(deltaId);
+      const statsEl = document.getElementById(statsId);
+      const pts = trendSeries(metric, trendDays);
+
+      if (pts.length < 2) {
+        box.innerHTML = `<div class="trend-empty">資料累積中（這段期間 ${pts.length} 筆）· 每天同步一次，第 2 天起畫出走勢</div>`;
+        nowEl.textContent = pts.length ? pts[0].v : "--";
+        deltaEl.textContent = "";
+        statsEl.innerHTML = "";
+        return;
+      }
+
+      const W = Math.max(200, Math.round(box.clientWidth || 300));
+      const H = 92, padX = 10, padTop = 8, plotBot = 62, axisY = 70;
+      const vals = pts.map(p => p.v);
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const span = Math.max(max - min, 4);
+      const lo = min - span * 0.15;
+      const hi = max + span * 0.15;
+      const x = idx => padX + (idx / Math.max(trendDays - 1, 1)) * (W - padX * 2);
+      const y = v => padTop + (1 - (v - lo) / (hi - lo)) * (plotBot - padTop);
+
+      const coords = pts.map(p => [x(p.idx).toFixed(1), y(p.v).toFixed(1)]);
+      const line = coords.map((c, i) => `${i ? "L" : "M"}${c[0]} ${c[1]}`).join(" ");
+      const area = `${line} L${coords[coords.length - 1][0]} ${plotBot} L${coords[0][0]} ${plotBot} Z`;
+      const ya = y(avg).toFixed(1);
+      const dots = pts.length <= 31
+        ? coords.map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="2" fill="${lineColor}" />`).join("")
+        : "";
+      const last = coords[coords.length - 1];
+      const gid = `grad-${metric}`;
+      const axis = buildAxis(W, x, padTop, plotBot, axisY, lineColor);
+
+      box.innerHTML = `
+        <svg class="trend-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+          <defs>
+            <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="${lineColor}" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          ${axis}
+          <line x1="${padX}" x2="${W - padX}" y1="${ya}" y2="${ya}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 4" stroke-width="1" />
+          <path d="${area}" fill="url(#${gid})" />
+          <path d="${line}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+          ${dots}
+          <circle class="sel" cx="${last[0]}" cy="${last[1]}" r="4.5" fill="${theme.bgTop}" stroke="${lineColor}" stroke-width="2" />
+        </svg>`;
+
+      // 最新一筆 vs 這段期間其他天的平均
+      const latest = pts[pts.length - 1].v;
+      const prev = vals.slice(0, -1);
+      const diff = Math.round(latest - prev.reduce((a, b) => a + b, 0) / prev.length);
+      const showLatest = () => {
+        nowEl.textContent = latest;
+        if (diff === 0) {
+          deltaEl.textContent = "持平";
+          deltaEl.style.color = "var(--text-sub)";
+        } else {
+          const good = cfg.higherIsBetter ? diff > 0 : diff < 0;
+          deltaEl.textContent = `${diff > 0 ? "▲" : "▼"}${Math.abs(diff)} vs 平均`;
+          deltaEl.style.color = good ? "var(--green)" : "var(--amber)";
+        }
+      };
+      showLatest();
+
+      const start = new Date();
+      start.setDate(start.getDate() - (trendDays - 1));
+      statsEl.innerHTML = `<span>${fmtMD(start)} – 今天 · ${pts.length} 筆</span><span>平均 ${Math.round(avg)} · 低 ${min} · 高 ${max}</span>`;
+
+      // 點圖表：顯示最接近那一天的數值
+      const svg = box.querySelector("svg");
+      const sel = svg.querySelector(".sel");
+      svg.onclick = ev => {
+        const rect = svg.getBoundingClientRect();
+        const px = ((ev.clientX - rect.left) / rect.width) * W;
+        let best = 0;
+        coords.forEach((c, i) => {
+          if (Math.abs(c[0] - px) < Math.abs(coords[best][0] - px)) best = i;
+        });
+        sel.setAttribute("cx", coords[best][0]);
+        sel.setAttribute("cy", coords[best][1]);
+        if (best === coords.length - 1) {
+          showLatest();
+        } else {
+          nowEl.textContent = pts[best].v;
+          deltaEl.textContent = fmtMD(pts[best].date);
+          deltaEl.style.color = "var(--text-sub)";
+        }
+      };
+    }
+
+    // 時間軸：7 天每天一個節點；30 / 90 天每週一一個節點。日期標籤間距至少 34px，太擠時隔週標一次
+    function buildAxis(W, x, top, plotBot, axisY, color) {
+      const today = new Date();
+      const ticks = [];
+      for (let i = 0; i < trendDays; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (trendDays - 1 - i));
+        if (trendDays <= 7 || d.getDay() === 1) ticks.push({ idx: i, d });
+      }
+      const todayX = x(trendDays - 1);
+      const anchor = tx => (tx < 18 ? "start" : tx > W - 18 ? "end" : "middle");
+      let grid = "", nodes = "", labels = "";
+      let lastLabelX = todayX;
+      for (let n = ticks.length - 1; n >= 0; n--) {
+        const t = ticks[n];
+        const tx = x(t.idx);
+        const fx = tx.toFixed(1);
+        if (t.idx === trendDays - 1) continue; // 今天另外畫
+        grid += `<line x1="${fx}" x2="${fx}" y1="${top}" y2="${plotBot}" class="axis-grid" />`;
+        nodes += `<circle cx="${fx}" cy="${axisY}" r="3" fill="${color}" />`;
+        if (lastLabelX - tx >= 34) {
+          labels += `<text x="${fx}" y="${axisY + 15}" text-anchor="${anchor(tx)}" class="axis-label">${fmtMD(t.d)}</text>`;
+          lastLabelX = tx;
+        }
+      }
+      const tX = todayX.toFixed(1);
+      return `${grid}
+        <line x1="${x(0).toFixed(1)}" x2="${tX}" y1="${axisY}" y2="${axisY}" class="axis-line" />
+        ${nodes}
+        <circle cx="${tX}" cy="${axisY}" r="3.5" fill="${theme.bgTop}" stroke="${color}" stroke-width="2" />
+        ${labels}
+        <text x="${tX}" y="${axisY + 15}" text-anchor="end" class="axis-today">今天</text>`;
+    }
+
+    // ---------- 配色 ----------
+
+    function applyTheme(name) {
+      const key = THEMES[name] ? name : "ocean";
+      theme = THEMES[key];
+      const root = document.documentElement.style;
+      Object.entries(THEME_VARS).forEach(([prop, field]) => root.setProperty(prop, theme[field]));
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme.bgTop);
+      return key;
+    }
+
+    function renderThemeGrid() {
+      const grid = document.getElementById("themeGrid");
+      grid.innerHTML = "";
+      Object.entries(THEMES).forEach(([key, t]) => {
+        const btn = document.createElement("button");
+        btn.className = "theme-opt" + (state.meta.theme === key ? " active" : "");
+        btn.innerHTML = `<span class="theme-swatch" style="background:linear-gradient(160deg, ${t.bgTop}, ${t.bgMid})">` +
+          `<i style="background:${t.accent}"></i><i style="background:${t.accent2}"></i><i style="background:${t.check}"></i><i style="background:${t.tag}"></i>` +
+          `</span>${t.name}`;
+        btn.onclick = () => selectTheme(key);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectTheme(key) {
+      state.meta.theme = applyTheme(key);
+      saveState();
+      renderAll();
+    }
+
+    function toggleThemePanel() {
+      const panel = document.getElementById("themePanel");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) renderThemeGrid();
+    }
+
+    function renderTrends() {
+      renderTrend("sdnn");
+      renderTrend("rhr");
+    }
+
     function renderAll() {
+      applyTheme(state.meta.theme);
+      if (!document.getElementById("themePanel").hidden) renderThemeGrid();
       renderHealth();
+      renderTrends();
       renderCalendar();
       renderEditor();
     }
@@ -1217,6 +1657,9 @@
 
     // 捷徑打開同一網址但只改 # 時，頁面不會重新載入
     window.addEventListener("hashchange", handleIncomingUrl);
+
+    // 螢幕旋轉或視窗大小改變時重畫趨勢圖
+    window.addEventListener("resize", renderTrends);
 
     // 回到前景時重讀資料並更新「今天」標記
     document.addEventListener("visibilitychange", () => {
