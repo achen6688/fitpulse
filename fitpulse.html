@@ -57,7 +57,7 @@
       max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
     }
 
     /* 頂部列 */
@@ -138,8 +138,8 @@
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 11px;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
@@ -308,7 +308,7 @@
 
     .trend-svg {
       width: 100%;
-      height: 92px;
+      height: 76px;
       display: block;
       cursor: pointer;
     }
@@ -325,7 +325,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .cal-nav {
@@ -373,11 +373,11 @@
     .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
+      gap: 3px;
     }
 
     .day-cell {
-      min-height: 54px;
+      min-height: 40px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid transparent;
       border-radius: 8px;
@@ -477,7 +477,7 @@
       color: var(--text-main);
       font-size: 13px;
       font-weight: 700;
-      padding: 9px 0;
+      padding: 7px 0;
       border-radius: 10px;
       cursor: pointer;
       transition: all 0.12s ease;
@@ -768,12 +768,12 @@
       <div class="trend-head">
         <span class="trend-title">生理趨勢</span>
         <div class="range-toggle">
-          <button class="range-btn" data-days="7" onclick="setTrendRange(7)">7天</button>
-          <button class="range-btn active" data-days="30" onclick="setTrendRange(30)">30天</button>
-          <button class="range-btn" data-days="90" onclick="setTrendRange(90)">90天</button>
+          <button class="range-btn day-btn" data-days="7" onclick="setTrendRange(7)">7天</button>
+          <button class="range-btn day-btn active" data-days="30" onclick="setTrendRange(30)">30天</button>
+          <button class="range-btn day-btn" data-days="90" onclick="setTrendRange(90)">90天</button>
         </div>
       </div>
-      <div class="trend-block">
+      <div id="blockSdnn" class="trend-block">
         <div class="trend-meta">
           <span class="trend-name">SDNN（ms）</span>
           <span><span id="trendSdnnNow" class="trend-now">--</span><span id="trendSdnnDelta" class="trend-delta"></span></span>
@@ -781,7 +781,7 @@
         <div id="trendSdnn"></div>
         <div id="trendSdnnStats" class="trend-stats"></div>
       </div>
-      <div class="trend-block">
+      <div id="blockRhr" class="trend-block">
         <div class="trend-meta">
           <span class="trend-name">靜息心率（bpm）</span>
           <span><span id="trendRhrNow" class="trend-now">--</span><span id="trendRhrDelta" class="trend-delta"></span></span>
@@ -865,6 +865,8 @@
     const STORAGE_KEY = "fitpulse_pwa_v1";
     const SHORTCUT_NAME = "FitPulse Sync";
     const MUSCLES = ["胸", "背", "腿", "肩", "二頭", "三頭", "核心", "有氧"];
+    // 月曆只顯示一個字（儲存的名稱不變）
+    const SHORT = { "二頭": "二", "三頭": "三", "有氧": "氧", "核心": "核" };
 
     // 配色：accent = SDNN 線與主色，accent2 = 靜息心率線，check = 打卡圓點，tag = 肌群標籤
     const THEMES = {
@@ -893,7 +895,7 @@
     let selectedDate = new Date();
 
     function freshState() {
-      return { health: { ...DEFAULT_HEALTH }, workouts: {}, notes: {}, history: {}, meta: { lastBackupAt: "", theme: "ocean" } };
+      return { health: { ...DEFAULT_HEALTH }, workouts: {}, notes: {}, history: {}, samples: { sdnn: [], rhr: [] }, meta: { lastBackupAt: "", theme: "ocean" } };
     }
 
     function pad(n) {
@@ -956,6 +958,15 @@
           if (Number.isFinite(v) && v >= lo && v <= hi) clean[m] = Math.round(v);
         });
         if (Object.keys(clean).length) out.history[k] = clean;
+      });
+
+      // 每一筆樣本：[時間毫秒, 數值]，保留 90 天
+      const cutoff = Date.now() - 91 * 86400000;
+      ["sdnn", "rhr"].forEach(m => {
+        const list = (raw.samples && Array.isArray(raw.samples[m])) ? raw.samples[m] : [];
+        const [lo, hi] = LIMITS[m];
+        out.samples[m] = list.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && e[0] > cutoff &&
+          Number.isFinite(e[1]) && e[1] >= lo && e[1] <= hi).slice(-3000);
       });
 
       // 舊版資料沒有 history：用最後一次同步的數值當第一筆
@@ -1070,11 +1081,56 @@
     }
 
     // 讀取捷徑打開的網址參數（建議用 # 傳值，數值不會送到伺服器；? 仍相容）
+    // 多筆樣本：sdnn=45%0A52%0A38&sdnnt=時間1%0A時間2%0A時間3（捷徑把清單變數插入文字時會用換行分隔）
+    function grabList(raw, key) {
+      const m = raw.match(new RegExp("(?:^|[?#&])" + key + "=([^&#]*)", "i"));
+      if (!m) return [];
+      return safeDecode(m[1].replace(/\+/g, " ")).split(/[\n\r,;|]+/).map(x => x.trim()).filter(Boolean);
+    }
+
+    function parseTime(t) {
+      if (/^\d{10}(\.\d+)?$/.test(t)) return Number(t) * 1000;
+      if (/^\d{13}$/.test(t)) return Number(t);
+      const ms = Date.parse(t.replace(" ", "T"));
+      return Number.isFinite(ms) ? ms : NaN;
+    }
+
+    function addSamples(raw) {
+      let added = 0;
+      ["sdnn", "rhr"].forEach(m => {
+        const vals = grabList(raw, m).map(toNumber);
+        const times = grabList(raw, m + "t").map(parseTime);
+        if (vals.length < 2 && !times.length) return; // 只有單一數值且沒時間：當作舊格式，只記每日值
+        const [lo, hi] = LIMITS[m];
+        const have = new Set(state.samples[m].map(e => e[0]));
+        vals.forEach((v, i) => {
+          const ts = Number.isFinite(times[i]) ? times[i] : NaN;
+          if (!Number.isFinite(ts) || !Number.isFinite(v) || v < lo || v > hi || have.has(ts)) return;
+          state.samples[m].push([ts, Math.round(v * 10) / 10]);
+          have.add(ts);
+          added++;
+        });
+        state.samples[m].sort((a, b) => a[0] - b[0]);
+        if (state.samples[m].length > 3000) state.samples[m] = state.samples[m].slice(-3000);
+      });
+      return added;
+    }
+
     function handleIncomingUrl() {
       const raw = window.location.search + window.location.hash;
       if (!/(?:rhr|sdnn|sleep)\s*=/i.test(raw)) return;
       loadState(); // 先讀最新資料，避免舊分頁覆蓋
-      applySync(parseSyncText(raw), "已從捷徑同步");
+      const added = addSamples(raw);
+      if (added) saveState();
+      // 每日代表值：取清單中最後（最新）的一筆
+      const latest = {};
+      ["rhr", "sdnn"].forEach(m => {
+        const list = grabList(raw, m);
+        if (list.length) latest[m] = list[list.length - 1];
+      });
+      const sleep = grabList(raw, "sleep");
+      const text = Object.entries(latest).map(([k, v]) => `${k}=${v}`).join("&") + (sleep.length ? `&sleep=${sleep[0]}` : "");
+      applySync(parseSyncText(text), added ? `已從捷徑同步 ${added} 筆樣本` : "已從捷徑同步");
       window.history.replaceState(null, document.title, window.location.pathname);
     }
 
@@ -1221,7 +1277,7 @@
             <span class="day-num">${d}</span>
             ${muscles.length ? '<span class="check-dot">✓</span>' : ""}
           </div>
-          ${muscles.length ? `<div class="muscle-tag">${muscles.join("、")}</div>` : ""}
+          ${muscles.length ? `<div class="muscle-tag">${muscles.map(m => SHORT[m] || m).join(" ")}</div>` : ""}
         `;
 
         cell.onclick = () => {
@@ -1263,7 +1319,7 @@
 
     function setTrendRange(days) {
       trendDays = days;
-      document.querySelectorAll(".range-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.days) === days));
+      document.querySelectorAll(".day-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.days) === days));
       renderTrends();
     }
 
@@ -1271,15 +1327,22 @@
       return `${d.getMonth() + 1}/${d.getDate()}`;
     }
 
+    // idx = 距離起始日 00:00 的天數（可為小數）；有逐筆樣本就用樣本，沒有就用每日值（畫在當天中午）
     function trendSeries(metric, days) {
-      const pts = [];
       const t = new Date();
-      for (let i = days - 1; i >= 0; i--) {
-        const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - i);
-        const entry = state.history[formatDateKey(d)];
-        if (entry && Number.isFinite(entry[metric])) pts.push({ idx: days - 1 - i, date: d, v: entry[metric] });
+      const start = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (days - 1)).getTime();
+      const samples = state.samples[metric].filter(e => e[0] >= start);
+      const sampleDays = new Set(samples.map(e => formatDateKey(new Date(e[0]))));
+      const pts = samples.map(e => ({ idx: (e[0] - start) / 86400000, date: new Date(e[0]), v: e[1], timed: true }));
+      for (let i = 0; i < days; i++) {
+        const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (days - 1 - i));
+        const k = formatDateKey(d);
+        const entry = state.history[k];
+        if (!sampleDays.has(k) && entry && Number.isFinite(entry[metric])) {
+          pts.push({ idx: i + 0.5, date: d, v: entry[metric], timed: false });
+        }
       }
-      return pts;
+      return pts.sort((a, b) => a.idx - b.idx);
     }
 
     function renderTrend(metric) {
@@ -1303,20 +1366,20 @@
       const W = Math.max(200, Math.round(box.clientWidth || 300));
       const H = 92, padX = 10, padTop = 8, plotBot = 62, axisY = 70;
       const vals = pts.map(p => p.v);
-      const min = Math.min(...vals);
-      const max = Math.max(...vals);
+      const min = Math.round(Math.min(...vals));
+      const max = Math.round(Math.max(...vals));
       const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
       const span = Math.max(max - min, 4);
       const lo = min - span * 0.15;
       const hi = max + span * 0.15;
-      const x = idx => padX + (idx / Math.max(trendDays - 1, 1)) * (W - padX * 2);
+      const x = idx => padX + (idx / trendDays) * (W - padX * 2);
       const y = v => padTop + (1 - (v - lo) / (hi - lo)) * (plotBot - padTop);
 
       const coords = pts.map(p => [x(p.idx).toFixed(1), y(p.v).toFixed(1)]);
       const line = coords.map((c, i) => `${i ? "L" : "M"}${c[0]} ${c[1]}`).join(" ");
       const area = `${line} L${coords[coords.length - 1][0]} ${plotBot} L${coords[0][0]} ${plotBot} Z`;
       const ya = y(avg).toFixed(1);
-      const dots = pts.length <= 31
+      const dots = pts.length <= 80
         ? coords.map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="2" fill="${lineColor}" />`).join("")
         : "";
       const last = coords[coords.length - 1];
@@ -1340,7 +1403,7 @@
         </svg>`;
 
       // 最新一筆 vs 這段期間其他天的平均
-      const latest = pts[pts.length - 1].v;
+      const latest = Math.round(pts[pts.length - 1].v);
       const prev = vals.slice(0, -1);
       const diff = Math.round(latest - prev.reduce((a, b) => a + b, 0) / prev.length);
       const showLatest = () => {
@@ -1375,8 +1438,9 @@
         if (best === coords.length - 1) {
           showLatest();
         } else {
-          nowEl.textContent = pts[best].v;
-          deltaEl.textContent = fmtMD(pts[best].date);
+          nowEl.textContent = Math.round(pts[best].v);
+          const dt = pts[best].date;
+          deltaEl.textContent = pts[best].timed ? `${fmtMD(dt)} ${pad(dt.getHours())}:${pad(dt.getMinutes())}` : fmtMD(dt);
           deltaEl.style.color = "var(--text-sub)";
         }
       };
@@ -1390,7 +1454,7 @@
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (trendDays - 1 - i));
         if (trendDays <= 7 || d.getDay() === 1) ticks.push({ idx: i, d });
       }
-      const todayX = x(trendDays - 1);
+      const todayX = x(trendDays);
       const anchor = tx => (tx < 18 ? "start" : tx > W - 18 ? "end" : "middle");
       let grid = "", nodes = "", labels = "";
       let lastLabelX = todayX;
@@ -1398,7 +1462,7 @@
         const t = ticks[n];
         const tx = x(t.idx);
         const fx = tx.toFixed(1);
-        if (t.idx === trendDays - 1) continue; // 今天另外畫
+        
         grid += `<line x1="${fx}" x2="${fx}" y1="${top}" y2="${plotBot}" class="axis-grid" />`;
         nodes += `<circle cx="${fx}" cy="${axisY}" r="3" fill="${color}" />`;
         if (lastLabelX - tx >= 34) {
