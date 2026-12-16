@@ -1089,9 +1089,26 @@
     }
 
     function parseTime(t) {
+      t = String(t).trim();
       if (/^\d{10}(\.\d+)?$/.test(t)) return Number(t) * 1000;
       if (/^\d{13}$/.test(t)) return Number(t);
-      const ms = Date.parse(t.replace(" ", "T"));
+      if (/^\d{4}-\d{2}-\d{2}T/.test(t)) {
+        const ms = Date.parse(t);
+        return Number.isFinite(ms) ? ms : NaN;
+      }
+      // iPhone 中文格式：2026年12月15日 下午10:50、2026/12/15 22:50:12、12/15/2026 10:50 PM
+      let y, mo, d;
+      let m = t.match(/(\d{4})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
+      if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+      else if ((m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))) { y = +m[3]; mo = +m[1]; d = +m[2]; }
+      else return NaN;
+      const rest = t.slice(t.indexOf(m[0]) + m[0].length);
+      const tm = rest.match(/(\d{1,2})[:：](\d{2})(?:[:：](\d{2}))?/);
+      let h = tm ? +tm[1] : 12, mi = tm ? +tm[2] : 0, se = tm && tm[3] ? +tm[3] : 0;
+      const pm = /下午|晚上|PM/i.test(rest), am = /上午|凌晨|早上|AM/i.test(rest);
+      if (pm && h < 12) h += 12;
+      if (am && h === 12) h = 0;
+      const ms = new Date(y, mo - 1, d, h, mi, se).getTime();
       return Number.isFinite(ms) ? ms : NaN;
     }
 
@@ -1126,7 +1143,13 @@
       const latest = {};
       ["rhr", "sdnn"].forEach(m => {
         const list = grabList(raw, m);
-        if (list.length) latest[m] = list[list.length - 1];
+        if (!list.length) return;
+        const times = grabList(raw, m + "t").map(parseTime);
+        let best = 0;
+        if (times.length === list.length && times.every(Number.isFinite)) {
+          times.forEach((ts, i) => { if (ts > times[best]) best = i; });
+        }
+        latest[m] = list[best];
       });
       const sleep = grabList(raw, "sleep");
       const text = Object.entries(latest).map(([k, v]) => `${k}=${v}`).join("&") + (sleep.length ? `&sleep=${sleep[0]}` : "");
