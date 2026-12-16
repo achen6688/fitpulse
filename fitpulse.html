@@ -1134,7 +1134,8 @@
     }
 
     function handleIncomingUrl() {
-      const raw = window.location.search + window.location.hash;
+      // 捷徑用「URL 編碼」整段編碼後，= & 換行 空白都會變成 %XX，這裡先整段解碼一次
+      const raw = safeDecode(window.location.search + window.location.hash);
       if (!/(?:rhr|sdnn|sleep)\s*=/i.test(raw)) return;
       loadState(); // 先讀最新資料，避免舊分頁覆蓋
       const added = addSamples(raw);
