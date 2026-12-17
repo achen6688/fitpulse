@@ -250,6 +250,23 @@
       padding: 2px;
     }
 
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-select {
+      background: var(--tile-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 6px;
+      font-family: inherit;
+    }
+
     .range-btn {
       background: none;
       border: none;
@@ -767,10 +784,13 @@
     <div class="card">
       <div class="trend-head">
         <span class="trend-title">生理趨勢</span>
-        <div class="range-toggle">
-          <button class="range-btn day-btn" data-days="7" onclick="setTrendRange(7)">7天</button>
-          <button class="range-btn day-btn active" data-days="30" onclick="setTrendRange(30)">30天</button>
-          <button class="range-btn day-btn" data-days="90" onclick="setTrendRange(90)">90天</button>
+        <div class="range-wrap">
+          <div class="range-toggle">
+            <button class="range-btn day-btn" data-days="3" onclick="setTrendRange(3)">3天</button>
+            <button class="range-btn day-btn active" data-days="7" onclick="setTrendRange(7)">7天</button>
+            <button class="range-btn day-btn" data-days="15" onclick="setTrendRange(15)">15天</button>
+          </div>
+          <select id="rangeSelect" class="range-select" onchange="setTrendRange(Number(this.value))"><option value="2">2天</option><option value="3">3天</option><option value="4">4天</option><option value="5">5天</option><option value="6">6天</option><option value="7">7天</option><option value="8">8天</option><option value="9">9天</option><option value="10">10天</option><option value="11">11天</option><option value="12">12天</option><option value="13">13天</option><option value="14">14天</option><option value="15">15天</option><option value="16">16天</option><option value="17">17天</option><option value="18">18天</option><option value="19">19天</option><option value="20">20天</option><option value="21">21天</option><option value="22">22天</option><option value="23">23天</option><option value="24">24天</option><option value="25">25天</option><option value="26">26天</option><option value="27">27天</option><option value="28">28天</option><option value="29">29天</option><option value="30">30天</option><option value="31">31天</option><option value="32">32天</option><option value="33">33天</option><option value="34">34天</option><option value="35">35天</option><option value="36">36天</option><option value="37">37天</option><option value="38">38天</option><option value="39">39天</option><option value="40">40天</option><option value="41">41天</option><option value="42">42天</option><option value="43">43天</option><option value="44">44天</option><option value="45">45天</option><option value="46">46天</option><option value="47">47天</option><option value="48">48天</option><option value="49">49天</option><option value="50">50天</option><option value="51">51天</option><option value="52">52天</option><option value="53">53天</option><option value="54">54天</option><option value="55">55天</option><option value="56">56天</option><option value="57">57天</option><option value="58">58天</option><option value="59">59天</option><option value="60">60天</option><option value="61">61天</option><option value="62">62天</option><option value="63">63天</option><option value="64">64天</option><option value="65">65天</option><option value="66">66天</option><option value="67">67天</option><option value="68">68天</option><option value="69">69天</option><option value="70">70天</option><option value="71">71天</option><option value="72">72天</option><option value="73">73天</option><option value="74">74天</option><option value="75">75天</option><option value="76">76天</option><option value="77">77天</option><option value="78">78天</option><option value="79">79天</option><option value="80">80天</option><option value="81">81天</option><option value="82">82天</option><option value="83">83天</option><option value="84">84天</option><option value="85">85天</option><option value="86">86天</option><option value="87">87天</option><option value="88">88天</option><option value="89">89天</option><option value="90">90天</option></select>
         </div>
       </div>
       <div id="blockSdnn" class="trend-block">
@@ -1393,7 +1413,7 @@
 
     // ---------- 趨勢圖 ----------
 
-    let trendDays = 30;
+    let trendDays = 7;
 
     const TREND_CFG = {
       sdnn: { colorKey: "accent", higherIsBetter: true, ids: ["trendSdnn", "trendSdnnNow", "trendSdnnDelta", "trendSdnnStats"] },
@@ -1403,6 +1423,8 @@
     function setTrendRange(days) {
       trendDays = days;
       document.querySelectorAll(".day-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.days) === days));
+      const sel = document.getElementById("rangeSelect");
+      if (sel) sel.value = String(days);
       renderTrends();
     }
 
@@ -1447,7 +1469,7 @@
       }
 
       const W = Math.max(200, Math.round(box.clientWidth || 300));
-      const H = 92, padX = 10, padTop = 8, plotBot = 62, axisY = 70;
+      const H = 92, padX = 10, padL = 30, padTop = 8, plotBot = 62, axisY = 70;
       const vals = pts.map(p => p.v);
       const min = Math.round(Math.min(...vals));
       const max = Math.round(Math.max(...vals));
@@ -1455,7 +1477,7 @@
       const span = Math.max(max - min, 4);
       const lo = min - span * 0.15;
       const hi = max + span * 0.15;
-      const x = idx => padX + (idx / trendDays) * (W - padX * 2);
+      const x = idx => padL + (idx / trendDays) * (W - padL - padX);
       const y = v => padTop + (1 - (v - lo) / (hi - lo)) * (plotBot - padTop);
 
       const coords = pts.map(p => [x(p.idx).toFixed(1), y(p.v).toFixed(1)]);
@@ -1468,6 +1490,7 @@
       const last = coords[coords.length - 1];
       const gid = `grad-${metric}`;
       const axis = buildAxis(W, x, padTop, plotBot, axisY, lineColor);
+      const yAxis = buildYAxis(lo, hi, y, padL, W - padX);
 
       box.innerHTML = `
         <svg class="trend-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
@@ -1478,7 +1501,8 @@
             </linearGradient>
           </defs>
           ${axis}
-          <line x1="${padX}" x2="${W - padX}" y1="${ya}" y2="${ya}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 4" stroke-width="1" />
+          ${yAxis}
+          <line x1="${padL}" x2="${W - padX}" y1="${ya}" y2="${ya}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 4" stroke-width="1" />
           <path d="${area}" fill="url(#${gid})" />
           <path d="${line}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
           ${dots}
@@ -1529,13 +1553,27 @@
       };
     }
 
+    // Y 軸：3–4 個整數刻度，標在左側，加淡橫線
+    function buildYAxis(lo, hi, y, left, right) {
+      const steps = [1, 2, 5, 10, 20, 25, 50, 100];
+      const range = hi - lo;
+      const step = steps.find(st => range / st <= 4) || 100;
+      let out = "";
+      for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+        const yy = y(v).toFixed(1);
+        out += `<line x1="${left}" x2="${right}" y1="${yy}" y2="${yy}" class="axis-grid" />` +
+          `<text x="${left - 5}" y="${(Number(yy) + 3).toFixed(1)}" text-anchor="end" class="axis-label">${v}</text>`;
+      }
+      return out;
+    }
+
     // 時間軸：7 天每天一個節點；30 / 90 天每週一一個節點。日期標籤間距至少 34px，太擠時隔週標一次
     function buildAxis(W, x, top, plotBot, axisY, color) {
       const today = new Date();
       const ticks = [];
       for (let i = 0; i < trendDays; i++) {
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (trendDays - 1 - i));
-        if (trendDays <= 7 || d.getDay() === 1) ticks.push({ idx: i, d });
+        if (trendDays <= 15 || d.getDay() === 1) ticks.push({ idx: i, d });
       }
       const todayX = x(trendDays);
       const anchor = tx => (tx < 18 ? "start" : tx > W - 18 ? "end" : "middle");
@@ -1548,7 +1586,7 @@
         
         grid += `<line x1="${fx}" x2="${fx}" y1="${top}" y2="${plotBot}" class="axis-grid" />`;
         nodes += `<circle cx="${fx}" cy="${axisY}" r="3" fill="${color}" />`;
-        if (lastLabelX - tx >= 34) {
+        if (t.idx !== trendDays - 1 && lastLabelX - tx >= 34) { // 今天由右側「今天」標示
           labels += `<text x="${fx}" y="${axisY + 15}" text-anchor="${anchor(tx)}" class="axis-label">${fmtMD(t.d)}</text>`;
           lastLabelX = tx;
         }
@@ -1601,6 +1639,8 @@
     }
 
     function renderTrends() {
+      const sel = document.getElementById("rangeSelect");
+      if (sel && sel.value !== String(trendDays)) sel.value = String(trendDays);
       renderTrend("sdnn");
       renderTrend("rhr");
     }
